@@ -1,0 +1,8 @@
+[
+  {
+    "property": "mod.ultra-zen-mode.hide-bookmarks-toolbar",
+    "label": "Hide bookmarks toolbar completely",
+    "type": "checkbox",
+    "defaultValue": true
+  }
+]

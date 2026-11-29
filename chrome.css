@@ -1,0 +1,26 @@
+/* Ultra Zen Mode
+ *
+ * Each feature lives in its own block, wrapped in a pref toggle:
+ *   @media -moz-pref("mod.ultra-zen-mode.<feature>") { ... }
+ * Add the matching checkbox to preferences.json and a section to readme.md.
+ */
+
+/* ── Hide bookmarks toolbar ─────────────────────────────────────
+ *
+ * Zen moves #PersonalToolbar into #zen-appcontent-navbar-wrapper. In compact
+ * mode that wrapper grows to --zen-toolbar-height-with-bookmarks on hover,
+ * even when the bookmarks toolbar is set to "Never show". Hiding only
+ * #PersonalToolbar leaves that empty strip behind.
+ *
+ * In single-toolbar mode ("onlysidebar") the nav-bar lives in the sidebar,
+ * so the wrapper only holds the bookmarks bar and can be removed entirely.
+ */
+@media -moz-pref("mod.ultra-zen-mode.hide-bookmarks-toolbar") {
+  #PersonalToolbar {
+    display: none !important;
+  }
+
+  :root[zen-single-toolbar="true"] #zen-appcontent-navbar-wrapper {
+    display: none !important;
+  }
+}
