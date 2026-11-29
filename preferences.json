@@ -4,5 +4,11 @@
     "label": "Hide bookmarks toolbar completely",
     "type": "checkbox",
     "defaultValue": true
+  },
+  {
+    "property": "mod.ultra-zen-mode.disable-sidebar-hover",
+    "label": "Disable sidebar hover in compact mode (use the shortcut to show it)",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]
