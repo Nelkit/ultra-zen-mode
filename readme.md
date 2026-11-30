@@ -1,98 +1,177 @@
 # Ultra Zen Mode for Zen Browser
 
-A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser.
+![Zen Browser](https://img.shields.io/badge/Zen%20Browser-mod-1E1E2E?style=flat&logo=zenbrowser&logoColor=white)
+![Sine](https://img.shields.io/badge/Installed%20with-Sine-6E56CF?style=flat)
+![CSS](https://img.shields.io/badge/CSS-663399?style=flat&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-uc.js-F7DF1E?style=flat&logo=javascript&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
+
+Ultra Zen Mode is a collection of toggleable tweaks for a cleaner, distraction-free Zen Browser. It hides UI that gets in the way (the bookmarks toolbar, the sidebar on hover) and adds a few small tools that keep you on the page: automatic folders per domain, a floating media button and an iOS-style tab picker for keyboard tab switching. Every feature has its own switch in Zen's mod settings, so you only turn on what you want.
 
 ---
 
-## Screenshot
+## Table of Contents
 
-<!-- Add screenshot here -->
-![Ultra Zen Mode preview](./preview.png)
+- [🧭 Overview](#-overview)
+- [✨ Features](#-features)
+- [🚀 Installation](#-installation)
+- [⚙️ Preferences](#️-preferences)
+- [🏗️ How It Works](#️-how-it-works)
+- [⚠️ Known Limitations](#️-known-limitations)
+- [📄 License](#-license)
 
 ---
 
-## Features
+## 🧭 Overview
 
-### Hide the bookmarks toolbar completely
+- **Scope:** a Zen Browser mod made of a stylesheet (`chrome.css`) and a chrome script (`chrome.uc.js`), installed through Sine.
+- **Target setup:** Zen Browser in **single-toolbar** mode with **compact mode** on.
+- **Settings:** five independent toggles in the Sine mod settings panel. Only *Hide bookmarks toolbar* is on by default.
 
-In Zen Browser, an empty bookmarks bar still shows up when you hover the top of the window in compact mode, even with the toolbar set to **Never show**. Ultra Zen Mode removes it.
+Install the mod from its repository URL, open its settings in Zen and turn on the features you want. Changes apply right away, without a restart.
 
-**How it works:** Zen moves the bookmarks toolbar (`#PersonalToolbar`) into its own top container, `#zen-appcontent-navbar-wrapper`. In compact mode that container expands on hover, which leaves the empty strip. The mod hides `#PersonalToolbar` and, in single-toolbar mode (where the nav bar lives in the sidebar), hides that container as well with `display: none !important`.
+---
+
+## ✨ Features
+
+### 🔖 Hide the bookmarks toolbar completely
+
+In compact mode, Zen still shows an empty bookmarks bar when you hover the top of the window, even with the toolbar set to **Never show**. This option removes it for good.
 
 Your bookmarks are still available from the bookmarks menu, the sidebar and `Cmd/Ctrl + Shift + O`.
 
-### Disable sidebar hover in compact mode
+### 🖱️ Disable sidebar hover in compact mode
 
-In compact mode, Zen shows the sidebar whenever the cursor touches the edge of the screen. With this option on, hovering does nothing: the sidebar only appears with the **Show sidebar** shortcut you have configured in Zen (for example `Cmd + S`).
+In compact mode, Zen shows the sidebar whenever the cursor touches the edge of the screen. With this option on, hovering does nothing: the sidebar only appears with the **Show sidebar** shortcut you configured in Zen (for example `Cmd + S`).
 
-**How it works:** Zen uses two separate attributes on `#navigator-toolbox`: `zen-has-hover` (cursor at the edge) and `zen-user-show` (the shortcut). The mod turns off Zen's own pref `zen.view.compact.show-sidebar-and-toolbar-on-hover`, which blocks only the hover path, so the shortcut keeps working. Turning the option off restores Zen's default.
+> **Note:** the Zen setting this option uses also stops the top toolbar from appearing on hover. In single-toolbar mode this has no visible effect.
 
-> Note: that Zen pref also stops the top toolbar from appearing on hover. In single-toolbar mode this has no visible effect.
+### 📁 Group tabs by domain into folders
 
-### Group tabs by domain into folders
+When you open a second tab on the same site, both tabs move into a folder named after that domain (for example `github.com`). Later tabs on that domain join the same folder.
 
-When you open a second tab on the same domain, both tabs move into a folder named after that domain (for example `github.com`). Any later tab on that domain joins the same folder. It works per workspace, and `www.` is ignored, so `www.github.com` and `github.com` end up in the same folder.
+- It works **per workspace**.
+- `www.` is ignored, so `www.github.com` and `github.com` share a folder.
+- Turning the option on also groups the tabs that are already open.
+- Only regular tabs are grouped. Essentials, pinned tabs, tabs in a folder or split view, and Glance previews are never touched.
+- Folders you created yourself are left alone, unless their name is exactly a domain.
 
-Only regular tabs are grouped. Essentials, pinned tabs, tabs already in a folder or split view, and Glance previews are never touched. Folders you created yourself are left alone, unless their name is exactly a domain.
+> **Note:** in Zen, folders live in the pinned section, so **grouped tabs become pinned tabs** and stay after a restart. To ungroup a tab, drag it out of the folder or unpin it.
 
-**How it works:** the mod watches tab navigations and, when it finds two or more regular tabs on the same domain in a workspace, calls Zen's own `gZenFolders.createFolder()`. Turning the option on also groups the tabs that are already open.
+### 🎵 Floating media button
 
-> Note: in Zen, folders live in the pinned section, so **grouped tabs become pinned tabs** and stay after a restart. To ungroup a tab, drag it out of the folder or unpin it.
+<img src="docs/media/screenshots/media-button.png" alt="Floating media button with the YouTube favicon, pause, Picture-in-Picture and close buttons" width="253">
 
-### Floating media button
+While another tab plays audio or video, a small button appears in the bottom-right corner of the window. It works like Zen's media card in the sidebar, but it stays visible even when the sidebar is hidden in compact mode.
 
-While a tab is playing audio or video, a small floating button appears in the bottom-right corner of the window. It works like Zen's media card in the sidebar, but it stays visible even when the sidebar is hidden in compact mode.
+| Control | What it does |
+| --- | --- |
+| **Favicon** | Jumps to the tab that is playing, switching workspace if needed. Hover it to see the title and artist. |
+| **⏯️ Play/pause** | Pauses or resumes without leaving your current tab. After a pause, the button stays for 30 seconds so you can resume, then hides until playback starts again. |
+| **🖼️ Picture-in-Picture** | Pops the video out into a PiP window. Shown only when the page has exactly one video that can go into PiP. |
+| **✕ Close** | Hides the button. It comes back the next time you visit the playing tab and leave it again. |
 
-- **Favicon:** jumps to the tab that is playing, switching workspace if needed. Hover it to see the title and artist.
-- **Play/pause:** pauses or resumes without leaving your current tab. After a pause, the button stays for 30 seconds so you can resume, then hides until playback starts again.
-- **Picture-in-Picture:** pops the video out into a PiP window, the same as Zen's media card. It only shows up when the page has exactly one video that can go into PiP.
-- **X:** hides the button. It comes back the next time you visit the playing tab and leave it again.
+The button is hidden while you are on the playing tab, and during Picture-in-Picture or fullscreen. If several tabs play at once, it follows the one that started most recently. Short sounds, such as notification pings, are ignored.
 
-The button is hidden while you are on the playing tab, and during picture-in-picture or fullscreen. If several tabs play at once, it follows the one that started most recently.
+### 🎡 iOS-style tab picker
 
-**How it works:** like Zen's media controls, the mod watches the tab `soundplaying` attribute and uses the browser's `MediaController` for playback state, metadata and play/pause. Short sounds such as notification pings are ignored.
+<img src="docs/media/screenshots/tab-picker.png" alt="Tab picker wheel with the Pinned section and the selected tab highlighted in the middle" width="273">
 
-### Tab switcher picker
+When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/previous tab shortcuts), a picker styled like the iOS wheel picker appears on the left side of the page.
 
-When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/previous tab shortcuts), a picker styled like the iOS wheel picker appears on the left side of the page, centered vertically. It is a dark, translucent card with a blurred background. The tab you just moved to sits in the highlighted middle row, and the tabs before and after it are listed above and below, in the same order as the sidebar, fading toward the edges. Section titles (**Essentials**, **Pinned** and **Tabs**) mark where each part of the sidebar starts, and roll with the wheel.
-
-Keep switching and the wheel rolls to the new tab. The picker disappears 1.5 seconds after the last switch. Switching with the mouse does not show it, since you are already looking at the sidebar.
-
-**How it works:** the list is Zen's `gBrowser.visibleTabs`: Essentials, pinned and normal tabs of the active workspace, without tabs inside collapsed folders. That is the same list keyboard tab cycling uses. To tell keyboard from mouse, the mod remembers whether the last input before the tab switch was a key press or a mouse click.
+- The tab you just moved to sits in the **highlighted middle row**; the tabs before and after it are listed above and below, in sidebar order, fading toward the edges.
+- Section titles (**Essentials**, **Pinned** and **Tabs**) mark where each part of the sidebar starts and roll with the wheel.
+- Keep switching and the wheel rolls to the new tab. It disappears **1.5 seconds** after the last switch.
+- Switching with the mouse does not show it, since you are already looking at the sidebar.
 
 ---
 
-## Installation
+## 🚀 Installation
 
-1. Open Zen Browser settings and navigate to the **Sine** section.
+### Before you start
+
+| Requirement | Why |
+| --- | --- |
+| [Zen Browser](https://zen-browser.app/) | The mod styles and scripts Zen's own UI. |
+| [Sine](https://github.com/CosmoCreeper/Sine) | Mod manager that loads both `chrome.css` and the `chrome.uc.js` script. |
+
+### Install the mod
+
+1. Open Zen Browser settings and go to the **Sine** section.
 2. Paste the repository URL into the mod input field:
-   ```
+   ```text
    https://github.com/Nelkit/ultra-zen-mode
    ```
 3. Click **Install** and reload the browser.
 
+### Develop locally
+
+```bash
+git clone git@github.com:Nelkit/ultra-zen-mode.git      # SSH
+git clone https://github.com/Nelkit/ultra-zen-mode.git  # HTTPS
+cd ultra-zen-mode
+```
+
+There is no build step: `theme.json` declares the stylesheet, the script and the preferences file, and Sine loads them as they are.
+
+| File | Role |
+| --- | --- |
+| `theme.json` | Mod manifest: name, version, entry files and tags. |
+| `chrome.css` | CSS-only features, each gated with `@media -moz-pref(...)`. |
+| `chrome.uc.js` | Features that need JavaScript, loaded into `browser.xhtml`. |
+| `preferences.json` | The toggles shown in the mod settings panel. |
+
 ---
 
-## Preferences
+## ⚙️ Preferences
 
-Every feature has its own toggle in the Sine mod settings panel.
+Every feature has its own toggle in the Sine mod settings panel. You can also set them in `about:config`.
 
-| Preference | Description | Default |
+| Preference | Feature | Default |
 | --- | --- | --- |
-| `mod.ultra-zen-mode.hide-bookmarks-toolbar` | Hide the bookmarks toolbar completely | `true` |
-| `mod.ultra-zen-mode.disable-sidebar-hover` | Disable sidebar hover in compact mode; show it only with the shortcut | `false` |
-| `mod.ultra-zen-mode.group-tabs-by-domain` | Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
-| `mod.ultra-zen-mode.media-fab` | Show a floating media button while a tab plays | `false` |
-| `mod.ultra-zen-mode.tab-picker` | Show an iOS-style tab picker when switching tabs with the keyboard | `false` |
+| `mod.ultra-zen-mode.hide-bookmarks-toolbar` | 🔖 Hide the bookmarks toolbar completely | `true` |
+| `mod.ultra-zen-mode.disable-sidebar-hover` | 🖱️ Show the sidebar only with the shortcut in compact mode | `false` |
+| `mod.ultra-zen-mode.group-tabs-by-domain` | 📁 Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
+| `mod.ultra-zen-mode.media-fab` | 🎵 Floating media button while a tab plays | `false` |
+| `mod.ultra-zen-mode.tab-picker` | 🎡 iOS-style tab picker when switching tabs with the keyboard | `false` |
 
 ---
 
-## Compatibility
+## 🏗️ How It Works
 
-- Zen Browser in **single-toolbar** (onlysidebar) mode with **compact** mode
+```text
+┌──────────────────────── Zen Browser (browser.xhtml) ────────────────────────┐
+│                                                                             │
+│  preferences.json ──► mod.ultra-zen-mode.* prefs                            │
+│                              │                                              │
+│              ┌───────────────┴────────────────┐                             │
+│              ▼                                ▼                             │
+│  chrome.css                          chrome.uc.js                           │
+│  @media -moz-pref(...)               pref observers                         │
+│   └─ 🔖 hide #PersonalToolbar         ├─ 🖱️ Zen hover pref (off)            │
+│                                       ├─ 📁 gZenFolders.createFolder()      │
+│                                       ├─ 🎵 soundplaying + MediaController  │
+│                                       └─ 🎡 gBrowser.visibleTabs            │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **🔖 Bookmarks toolbar:** Zen moves `#PersonalToolbar` into its own top container, `#zen-appcontent-navbar-wrapper`, which expands on hover in compact mode. The mod hides the toolbar and, in single-toolbar mode, that container too, with `display: none !important`.
+- **🖱️ Sidebar hover:** Zen uses two attributes on `#navigator-toolbox`: `zen-has-hover` (cursor at the edge) and `zen-user-show` (the shortcut). The mod turns off Zen's own pref `zen.view.compact.show-sidebar-and-toolbar-on-hover`, which blocks only the hover path, so the shortcut keeps working. The pref is forced only while the feature is on, and turning it off restores Zen's default.
+- **📁 Tab folders:** the mod watches tab navigations and, when two or more regular tabs in a workspace share a domain, calls Zen's own `gZenFolders.createFolder()`. Zen folders only accept pinned tabs, which is why grouped tabs get pinned.
+- **🎵 Media button:** like Zen's media controls, the mod watches the tab `soundplaying` attribute and, one second later, checks the browser's `MediaController` for playback state, metadata and play/pause. PiP uses the same message as Zen's media card (`PictureInPicture:KeyToggle`).
+- **🎡 Tab picker:** the list is `gBrowser.visibleTabs`: Essentials, pinned and normal tabs of the active workspace, without tabs inside collapsed folders. That is the same list keyboard tab cycling uses. To tell keyboard from mouse, the mod remembers whether the last input before the tab switch was a key press or a mouse click.
 
 ---
 
-## License
+## ⚠️ Known Limitations
 
-MIT
+- **Built for single-toolbar compact mode.** Other layouts are not tested.
+- **Grouped tabs become pinned.** Zen folders live in the pinned section, so grouping by domain pins those tabs and they survive restarts.
+- **Hover is also off for the top toolbar.** The Zen pref used to disable sidebar hover covers both the sidebar and the top toolbar.
+- **PiP needs a single video.** The Picture-in-Picture button only appears when the page has exactly one eligible video.
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
