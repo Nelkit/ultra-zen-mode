@@ -54,7 +54,7 @@ The button is hidden while you are on the playing tab, and during picture-in-pic
 
 ### Tab switcher picker
 
-When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/previous tab shortcuts), a picker styled like the iOS wheel picker appears on the left side of the page, centered vertically. It is a dark, translucent card with a blurred background. The tab you just moved to sits in the highlighted middle row, and the tabs before and after it are listed above and below, in the same order as the sidebar, fading toward the edges.
+When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/previous tab shortcuts), a picker styled like the iOS wheel picker appears on the left side of the page, centered vertically. It is a dark, translucent card with a blurred background. The tab you just moved to sits in the highlighted middle row, and the tabs before and after it are listed above and below, in the same order as the sidebar, fading toward the edges. Section titles (**Essentials**, **Pinned** and **Tabs**) mark where each part of the sidebar starts, and roll with the wheel.
 
 Keep switching and the wheel rolls to the new tab. The picker disappears 1.5 seconds after the last switch. Switching with the mouse does not show it, since you are already looking at the sidebar.
 

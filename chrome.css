@@ -192,6 +192,28 @@
     }
   }
 
+  /* Section titles (Essentials, Pinned, Tabs) roll with the wheel. */
+  .ultra-zen-tab-picker-title {
+    display: flex;
+    align-items: flex-end;
+    height: var(--row-height);
+    padding-inline: 20px;
+    padding-bottom: 4px;
+    box-sizing: border-box;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: calc((1 - var(--abs-distance, 0) * 0.22) * 0.55);
+    transform: scale(calc(1 - var(--abs-distance, 0) * 0.06));
+    transform-origin: left center;
+    transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  #ultra-zen-tab-picker[no-transition] .ultra-zen-tab-picker-title {
+    transition: none;
+  }
+
   .ultra-zen-tab-picker-icon {
     flex: none;
     width: 16px;

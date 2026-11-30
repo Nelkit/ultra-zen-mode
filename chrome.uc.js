@@ -500,18 +500,61 @@
     return row;
   };
 
+  // The same three sections the sidebar has: Essentials, pinned tabs (above
+  // the separator, folders included) and normal tabs.
+  const PICKER_SECTIONS = {
+    essentials: "Essentials",
+    pinned: "Pinned",
+    tabs: "Tabs",
+  };
+
+  const pickerSectionOf = tab => {
+    if (tab.hasAttribute("zen-essential")) {
+      return "essentials";
+    }
+    return tab.pinned ? "pinned" : "tabs";
+  };
+
+  const pickerTitles = new Map();
+
+  const pickerTitleFor = section => {
+    let title = pickerTitles.get(section);
+    if (!title) {
+      title = document.createElementNS(HTML_NS, "div");
+      title.className = "ultra-zen-tab-picker-title";
+      title.textContent = PICKER_SECTIONS[section];
+      pickerTitles.set(section, title);
+    }
+    return title;
+  };
+
   // The wheel is moved so the selected row sits in the middle. Each row gets
   // its distance from the middle, which the CSS uses to shrink and fade rows
   // like the iOS wheel. Rows are only re-inserted when the tab order changed,
   // since re-inserting a node would restart its transitions.
   const renderTabPicker = () => {
     const tabs = pickerTabs();
-    const selectedIndex = tabs.indexOf(gBrowser.selectedTab);
-    if (selectedIndex === -1) {
+    if (!tabs.includes(gBrowser.selectedTab)) {
       return false;
     }
 
-    const rows = tabs.map(pickerRowFor);
+    // A section title goes before the first tab of each section. Titles are
+    // rows of the same height, so they roll and fade with the tabs.
+    const rows = [];
+    let selectedIndex = -1;
+    let section = null;
+    for (const tab of tabs) {
+      const tabSection = pickerSectionOf(tab);
+      if (tabSection !== section) {
+        section = tabSection;
+        rows.push(pickerTitleFor(section));
+      }
+      if (tab === gBrowser.selectedTab) {
+        selectedIndex = rows.length;
+      }
+      rows.push(pickerRowFor(tab));
+    }
+
     const current = picker.wheel.children;
     const sameOrder =
       current.length === rows.length &&
