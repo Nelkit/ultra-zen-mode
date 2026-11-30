@@ -1,7 +1,7 @@
 {
   "id": "ultra-zen-mode",
   "name": "Ultra Zen Mode",
-  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely disable sidebar hover in compact mode group tabs by domain into folders show a floating media button and an iOS-style tab picker.",
+  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely, disable sidebar hover in compact mode, group tabs by domain into folders, show a floating media button and an iOS-style tab picker.",
   "version": "1.6.0",
   "author": "Nelkit",
   "homepage": "https://github.com/Nelkit/ultra-zen-mode",
@@ -10,7 +10,7 @@
   "scripts": {
     "chrome.uc.js": {
       "name": "Ultra Zen Mode",
-      "description": "Features that need JS: disabling sidebar hover in compact mode grouping tabs by domain the floating media button and the tab picker.",
+      "description": "Features that need JS: disabling sidebar hover in compact mode, grouping tabs by domain, the floating media button and the tab picker.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
