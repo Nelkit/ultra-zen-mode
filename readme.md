@@ -52,6 +52,14 @@ The button is hidden while you are on the playing tab, and during picture-in-pic
 
 **How it works:** like Zen's media controls, the mod watches the tab `soundplaying` attribute and uses the browser's `MediaController` for playback state, metadata and play/pause. Short sounds such as notification pings are ignored.
 
+### Tab switcher picker
+
+When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/previous tab shortcuts), a picker styled like the iOS wheel picker appears on the left side of the page, centered vertically. It is a dark, translucent card with a blurred background. The tab you just moved to sits in the highlighted middle row, and the tabs before and after it are listed above and below, in the same order as the sidebar, fading toward the edges.
+
+Keep switching and the wheel rolls to the new tab. The picker disappears 1.5 seconds after the last switch. Switching with the mouse does not show it, since you are already looking at the sidebar.
+
+**How it works:** the list is Zen's `gBrowser.visibleTabs`: Essentials, pinned and normal tabs of the active workspace, without tabs inside collapsed folders. That is the same list keyboard tab cycling uses. To tell keyboard from mouse, the mod remembers whether the last input before the tab switch was a key press or a mouse click.
+
 ---
 
 ## Installation
@@ -75,6 +83,7 @@ Every feature has its own toggle in the Sine mod settings panel.
 | `mod.ultra-zen-mode.disable-sidebar-hover` | Disable sidebar hover in compact mode; show it only with the shortcut | `false` |
 | `mod.ultra-zen-mode.group-tabs-by-domain` | Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
 | `mod.ultra-zen-mode.media-fab` | Show a floating media button while a tab plays | `false` |
+| `mod.ultra-zen-mode.tab-picker` | Show an iOS-style tab picker when switching tabs with the keyboard | `false` |
 
 ---
 

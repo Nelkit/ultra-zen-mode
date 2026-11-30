@@ -108,3 +108,108 @@
     }
   }
 }
+
+/* ── Tab switcher picker ────────────────────────────────────────
+ *
+ * Styled after the iOS wheel picker: a dark translucent card with a blurred
+ * backdrop, a highlighted band in the middle, and rows that shrink and fade
+ * with their distance from it (--abs-distance, set by chrome.uc.js).
+ * The wheel rolls by translating to --selected-index.
+ */
+@media -moz-pref("mod.ultra-zen-mode.tab-picker") {
+  #ultra-zen-tab-picker {
+    --row-height: 30px;
+    --rows-each-side: 3;
+
+    position: fixed;
+    z-index: 2147483647;
+    width: 260px;
+    height: calc(var(--row-height) * (var(--rows-each-side) * 2 + 1) + 16px);
+    transform: translateY(-50%);
+    overflow: hidden;
+    border-radius: 16px;
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.3);
+    color: white;
+    pointer-events: none;
+    animation: ultra-zen-tab-picker-in 150ms ease-out;
+    transition: opacity 200ms ease;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &[fading] {
+      opacity: 0;
+    }
+
+    &[no-transition] :is(.ultra-zen-tab-picker-wheel, .ultra-zen-tab-picker-row) {
+      transition: none;
+    }
+  }
+
+  @keyframes ultra-zen-tab-picker-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The band behind the current tab, like the iOS selection pill. */
+  .ultra-zen-tab-picker-highlight {
+    position: absolute;
+    top: 50%;
+    inset-inline: 8px;
+    height: var(--row-height);
+    transform: translateY(-50%);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .ultra-zen-tab-picker-wheel {
+    position: absolute;
+    top: 50%;
+    inset-inline: 0;
+    transform: translateY(calc(var(--row-height) * (-0.5 - var(--selected-index, 0))));
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ultra-zen-tab-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--row-height);
+    padding-inline: 20px;
+    font-size: 13px;
+    opacity: calc(1 - var(--abs-distance, 0) * 0.22);
+    transform: scale(calc(1 - var(--abs-distance, 0) * 0.06));
+    transform-origin: left center;
+    transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &[selected] {
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  .ultra-zen-tab-picker-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+
+    /* Pages without a favicon get a neutral dot instead of a broken image. */
+    &[no-icon] {
+      width: 6px;
+      height: 6px;
+      margin-inline: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  .ultra-zen-tab-picker-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

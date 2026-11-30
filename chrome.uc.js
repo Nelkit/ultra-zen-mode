@@ -400,6 +400,174 @@
     refreshMediaFab();
   };
 
+  // ── Tab switcher picker ───────────────────────────────────────
+  //
+  // When you switch tabs with the keyboard, a translucent picker styled like
+  // the iOS wheel picker shows on the left, centered vertically on the content
+  // area. The new tab sits in the highlighted middle row, and the tabs before
+  // and after it are listed above and below, in sidebar order, fading out
+  // toward the edges. Switching again while it is open rolls the wheel.
+  //
+  // The list is gBrowser.visibleTabs: Essentials, pinned and normal tabs of the
+  // active workspace in sidebar order, without hidden tabs or tabs inside
+  // collapsed folders. That is the same list keyboard tab cycling walks.
+  //
+  // "Keyboard only": we remember whether the last input was a key or a mouse
+  // press (capture phase, so shortcuts typed inside a page count too) and only
+  // react to a TabSelect that follows a recent key press.
+  const TAB_PICKER_PREF = "mod.ultra-zen-mode.tab-picker";
+  const PICKER_VISIBLE_MS = 1500;
+  const PICKER_KEY_WINDOW_MS = 500;
+  const PICKER_ROWS_EACH_SIDE = 3;
+  const PICKER_EDGE_GAP_PX = 16;
+
+  const isTabPickerEnabled = () =>
+    Services.prefs.getBoolPref(TAB_PICKER_PREF, false);
+
+  const picker = {
+    element: null,
+    wheel: null,
+    hideTimer: null,
+    lastInput: null,
+    lastKeyTime: 0,
+  };
+
+  const onPickerKeyDown = () => {
+    picker.lastInput = "key";
+    picker.lastKeyTime = performance.now();
+  };
+  const onPickerMouseDown = () => {
+    picker.lastInput = "mouse";
+  };
+
+  const wasKeyboardSwitch = () =>
+    picker.lastInput === "key" &&
+    performance.now() - picker.lastKeyTime < PICKER_KEY_WINDOW_MS;
+
+  const createTabPicker = () => {
+    const element = document.createElementNS(HTML_NS, "div");
+    element.id = "ultra-zen-tab-picker";
+    element.hidden = true;
+
+    const highlight = document.createElementNS(HTML_NS, "div");
+    highlight.className = "ultra-zen-tab-picker-highlight";
+
+    const wheel = document.createElementNS(HTML_NS, "div");
+    wheel.className = "ultra-zen-tab-picker-wheel";
+
+    element.append(highlight, wheel);
+    document.getElementById("browser").append(element);
+    picker.wheel = wheel;
+    return element;
+  };
+
+  const pickerTabs = () =>
+    gBrowser.visibleTabs.filter(
+      tab =>
+        !tab.hasAttribute("zen-empty-tab") && !tab.hasAttribute("zen-glance-tab")
+    );
+
+  // One row per tab, reused across renders so its size and opacity animate
+  // while the wheel rolls instead of jumping.
+  const pickerRows = new WeakMap();
+
+  const pickerRowFor = tab => {
+    let row = pickerRows.get(tab);
+    if (!row) {
+      row = document.createElementNS(HTML_NS, "div");
+      row.className = "ultra-zen-tab-picker-row";
+      const icon = document.createElementNS(HTML_NS, "img");
+      icon.className = "ultra-zen-tab-picker-icon";
+      const label = document.createElementNS(HTML_NS, "span");
+      label.className = "ultra-zen-tab-picker-label";
+      row.append(icon, label);
+      pickerRows.set(tab, row);
+    }
+
+    // Titles and favicons change as pages load, so refresh them every time.
+    const icon = row.firstChild;
+    const iconURL = tab.getAttribute("image");
+    if (iconURL) {
+      if (icon.getAttribute("src") !== iconURL) {
+        icon.src = iconURL;
+      }
+      icon.removeAttribute("no-icon");
+    } else {
+      icon.removeAttribute("src");
+      icon.setAttribute("no-icon", "");
+    }
+    row.lastChild.textContent = tab.label;
+    return row;
+  };
+
+  // The wheel is moved so the selected row sits in the middle. Each row gets
+  // its distance from the middle, which the CSS uses to shrink and fade rows
+  // like the iOS wheel. Rows are only re-inserted when the tab order changed,
+  // since re-inserting a node would restart its transitions.
+  const renderTabPicker = () => {
+    const tabs = pickerTabs();
+    const selectedIndex = tabs.indexOf(gBrowser.selectedTab);
+    if (selectedIndex === -1) {
+      return false;
+    }
+
+    const rows = tabs.map(pickerRowFor);
+    const current = picker.wheel.children;
+    const sameOrder =
+      current.length === rows.length &&
+      rows.every((row, index) => current[index] === row);
+    if (!sameOrder) {
+      picker.wheel.replaceChildren(...rows);
+    }
+
+    rows.forEach((row, index) => {
+      const distance = index - selectedIndex;
+      // Rows beyond the visible window plus one stay hidden; the extra row
+      // lets an incoming row fade in from the edge instead of popping.
+      const offscreen = Math.abs(distance) > PICKER_ROWS_EACH_SIDE + 1;
+      row.style.visibility = offscreen ? "hidden" : "";
+      row.style.setProperty("--abs-distance", Math.min(Math.abs(distance), 4));
+      row.toggleAttribute("selected", distance === 0);
+    });
+    picker.wheel.style.setProperty("--selected-index", selectedIndex);
+    return true;
+  };
+
+  const positionTabPicker = () => {
+    const content = gBrowser.tabbox.getBoundingClientRect();
+    picker.element.style.left = `${content.left + PICKER_EDGE_GAP_PX}px`;
+    picker.element.style.top = `${content.top + content.height / 2}px`;
+  };
+
+  const showTabPicker = () => {
+    picker.element ??= createTabPicker();
+    const wasHidden = picker.element.hidden;
+    // No roll animation on the first frame: the wheel should open already
+    // centered, and only roll on later switches.
+    picker.element.toggleAttribute("no-transition", wasHidden);
+    if (!renderTabPicker()) {
+      return;
+    }
+    positionTabPicker();
+    picker.element.hidden = false;
+    picker.element.removeAttribute("fading");
+
+    clearTimeout(picker.hideTimer);
+    picker.hideTimer = setTimeout(() => {
+      picker.element.setAttribute("fading", "");
+      picker.hideTimer = setTimeout(() => {
+        picker.element.hidden = true;
+        picker.element.removeAttribute("fading");
+      }, 200);
+    }, PICKER_VISIBLE_MS);
+  };
+
+  const onPickerTabSelect = () => {
+    if (isTabPickerEnabled() && wasKeyboardSwitch()) {
+      showTabPicker();
+    }
+  };
+
   const onGroupingChange = () => {
     if (isGroupingEnabled()) {
       groupAllTabs();
@@ -422,6 +590,10 @@
     window.addEventListener("TabBrowserDiscarded", onMediaTabGone);
     Services.prefs.addObserver(MEDIA_FAB_PREF, onMediaFabPrefChange);
     onMediaFabPrefChange();
+
+    window.addEventListener("keydown", onPickerKeyDown, true);
+    window.addEventListener("mousedown", onPickerMouseDown, true);
+    window.addEventListener("TabSelect", onPickerTabSelect);
   })().catch(console.error);
 
   window.addEventListener(
@@ -432,6 +604,7 @@
       gBrowser.removeTabsProgressListener(groupingProgressListener);
       Services.prefs.removeObserver(MEDIA_FAB_PREF, onMediaFabPrefChange);
       untrackMedia();
+      clearTimeout(picker.hideTimer);
     },
     { once: true }
   );

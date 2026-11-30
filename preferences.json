@@ -22,5 +22,11 @@
     "label": "Show a floating media button while a tab plays (jump to it, play/pause or PiP)",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.ultra-zen-mode.tab-picker",
+    "label": "Show an iOS-style tab picker on the left when switching tabs with the keyboard",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]
