@@ -45,6 +45,7 @@ While a tab is playing audio or video, a small floating button appears in the bo
 
 - **Favicon:** jumps to the tab that is playing, switching workspace if needed. Hover it to see the title and artist.
 - **Play/pause:** pauses or resumes without leaving your current tab. After a pause, the button stays for 30 seconds so you can resume, then hides until playback starts again.
+- **Picture-in-Picture:** pops the video out into a PiP window, the same as Zen's media card. It only shows up when the page has exactly one video that can go into PiP.
 - **X:** hides the button. It comes back the next time you visit the playing tab and leave it again.
 
 The button is hidden while you are on the playing tab, and during picture-in-picture or fullscreen. If several tabs play at once, it follows the one that started most recently.

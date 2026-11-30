@@ -19,7 +19,7 @@
   },
   {
     "property": "mod.ultra-zen-mode.media-fab",
-    "label": "Show a floating media button while a tab plays (jump to it or play/pause)",
+    "label": "Show a floating media button while a tab plays (jump to it, play/pause or PiP)",
     "type": "checkbox",
     "defaultValue": false
   }

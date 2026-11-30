@@ -189,6 +189,10 @@
     const toggleButton = document.createElementNS(HTML_NS, "button");
     toggleButton.className = "ultra-zen-media-fab-toggle";
 
+    const pipButton = document.createElementNS(HTML_NS, "button");
+    pipButton.className = "ultra-zen-media-fab-pip";
+    pipButton.title = "Picture-in-Picture";
+
     const closeButton = document.createElementNS(HTML_NS, "button");
     closeButton.className = "ultra-zen-media-fab-close";
     closeButton.title = "Hide";
@@ -206,12 +210,19 @@
         media.controller?.play();
       }
     });
+    // Same message Zen's media card sends: it toggles PiP on the page's video,
+    // like the keyboard shortcut does.
+    pipButton.addEventListener("click", () => {
+      media.browser?.browsingContext?.currentWindowGlobal
+        ?.getActor("PictureInPictureLauncher")
+        .sendAsyncMessage("PictureInPicture:KeyToggle");
+    });
     closeButton.addEventListener("click", () => {
       media.dismissed = true;
       refreshMediaFab();
     });
 
-    fab.append(focusButton, toggleButton, closeButton);
+    fab.append(focusButton, toggleButton, pipButton, closeButton);
     document.getElementById("browser").append(fab);
     return fab;
   };
@@ -228,6 +239,19 @@
       return false;
     }
     return gBrowser.selectedBrowser.browserId !== browser.browserId;
+  };
+
+  // Like Zen's card, offer PiP only when the page has exactly one eligible
+  // video: with more, the toggle would have to guess which one to pop out.
+  const canPip = browser => {
+    try {
+      const { PictureInPicture } = ChromeUtils.importESModule(
+        "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs"
+      );
+      return PictureInPicture.getEligiblePipVideoCount(browser).totalPipCount === 1;
+    } catch {
+      return false;
+    }
   };
 
   const refreshMediaFab = () => {
@@ -253,6 +277,7 @@
     const title = [metadata.title, metadata.artist].filter(Boolean).join(" — ");
 
     media.fab.toggleAttribute("playing", controller.isPlaying);
+    media.fab.toggleAttribute("can-pip", canPip(browser));
     media.fab.querySelector(".ultra-zen-media-fab-favicon").src =
       browser.mIconURL || `page-icon:${browser.currentURI.spec}`;
     media.fab.querySelector(".ultra-zen-media-fab-focus").title =

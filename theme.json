@@ -2,7 +2,7 @@
   "id": "ultra-zen-mode",
   "name": "Ultra Zen Mode",
   "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely disable sidebar hover in compact mode group tabs by domain into folders and show a floating media button.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "Nelkit",
   "homepage": "https://github.com/Nelkit/ultra-zen-mode",
   "readme": "https://raw.githubusercontent.com/Nelkit/ultra-zen-mode/main/readme.md",
