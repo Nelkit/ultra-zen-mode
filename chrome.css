@@ -111,15 +111,22 @@
 
 /* ── Tab switcher picker ────────────────────────────────────────
  *
- * Styled after the iOS wheel picker: a dark translucent card with a blurred
+ * Styled after the iOS wheel picker: a translucent card with a blurred
  * backdrop, a highlighted band in the middle, and rows that shrink and fade
  * with their distance from it (--abs-distance, set by chrome.uc.js).
  * The wheel rolls by translating to --selected-index.
+ *
+ * Colors follow Zen's light/dark scheme: the picker lives in #browser, so it
+ * inherits the window's color-scheme and light-dark() picks the matching value.
  */
 @media -moz-pref("mod.ultra-zen-mode.tab-picker") {
   #ultra-zen-tab-picker {
     --row-height: 30px;
     --rows-each-side: 3;
+    --picker-bg: light-dark(rgb(255 255 255 / 0.6), rgb(0 0 0 / 0.55));
+    --picker-text: light-dark(rgb(0 0 0 / 0.85), white);
+    --picker-highlight: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
+    --picker-shadow: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.3));
 
     position: fixed;
     z-index: 2147483647;
@@ -128,10 +135,10 @@
     transform: translateY(-50%);
     overflow: hidden;
     border-radius: 16px;
-    background: rgb(0 0 0 / 0.55);
+    background: var(--picker-bg);
     backdrop-filter: blur(24px) saturate(1.4);
-    box-shadow: 0 8px 32px rgb(0 0 0 / 0.3);
-    color: white;
+    box-shadow: 0 8px 32px var(--picker-shadow);
+    color: var(--picker-text);
     pointer-events: none;
     animation: ultra-zen-tab-picker-in 150ms ease-out;
     transition: opacity 200ms ease;
@@ -163,7 +170,7 @@
     height: var(--row-height);
     transform: translateY(-50%);
     border-radius: 8px;
-    background: rgb(255 255 255 / 0.14);
+    background: var(--picker-highlight);
   }
 
   .ultra-zen-tab-picker-wheel {
