@@ -16,5 +16,11 @@
     "label": "Group tabs of the same domain into folders (grouped tabs become pinned)",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.ultra-zen-mode.media-fab",
+    "label": "Show a floating media button while a tab plays (jump to it or play/pause)",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]

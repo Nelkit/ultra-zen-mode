@@ -138,6 +138,243 @@
     },
   };
 
+  // ── Floating media button ─────────────────────────────────────
+  //
+  // A floating button in the bottom-right corner while a tab plays media:
+  // click the favicon to jump to that tab, use play/pause in place, or close
+  // the button with the X.
+  //
+  // Detection mirrors Zen's sidebar media card (ZenMediaController.sys.mjs):
+  // watch the tab "soundplaying" attribute and, a second later, check the
+  // browser's MediaController so short sounds (notification pings) are
+  // ignored. Zen's cards are private, so we keep our own state instead of
+  // reading its DOM.
+  //
+  // Visibility rules:
+  // - hidden while the playing tab is selected (shown again 500 ms after you
+  //   leave it, like Zen's card), and in PiP or fullscreen;
+  // - after a pause it stays for PAUSE_GRACE_MS so play/pause can resume it,
+  //   then hides until playback starts again;
+  // - the X hides it until you visit the playing tab again.
+  const MEDIA_FAB_PREF = "mod.ultra-zen-mode.media-fab";
+  const PLAYBACK_CHECK_DELAY_MS = 1000;
+  const TAB_LEAVE_DELAY_MS = 500;
+  const PAUSE_GRACE_MS = 30000;
+  const HTML_NS = "http://www.w3.org/1999/xhtml";
+
+  const isMediaFabEnabled = () =>
+    Services.prefs.getBoolPref(MEDIA_FAB_PREF, false);
+
+  const media = {
+    browser: null,
+    controller: null,
+    dismissed: false,
+    pauseExpired: false,
+    pauseTimer: null,
+    tabLeaveTimer: null,
+    fab: null,
+  };
+
+  const createMediaFab = () => {
+    const fab = document.createElementNS(HTML_NS, "div");
+    fab.id = "ultra-zen-media-fab";
+    fab.hidden = true;
+
+    const focusButton = document.createElementNS(HTML_NS, "button");
+    focusButton.className = "ultra-zen-media-fab-focus";
+    const favicon = document.createElementNS(HTML_NS, "img");
+    favicon.className = "ultra-zen-media-fab-favicon";
+    focusButton.append(favicon);
+
+    const toggleButton = document.createElementNS(HTML_NS, "button");
+    toggleButton.className = "ultra-zen-media-fab-toggle";
+
+    const closeButton = document.createElementNS(HTML_NS, "button");
+    closeButton.className = "ultra-zen-media-fab-close";
+    closeButton.title = "Hide";
+
+    focusButton.addEventListener("click", () => {
+      const tab = media.browser && gBrowser.getTabForBrowser(media.browser);
+      if (tab) {
+        gZenWorkspaces.switchTabIfNeeded(tab);
+      }
+    });
+    toggleButton.addEventListener("click", () => {
+      if (media.controller?.isPlaying) {
+        media.controller.pause("user");
+      } else {
+        media.controller?.play();
+      }
+    });
+    closeButton.addEventListener("click", () => {
+      media.dismissed = true;
+      refreshMediaFab();
+    });
+
+    fab.append(focusButton, toggleButton, closeButton);
+    document.getElementById("browser").append(fab);
+    return fab;
+  };
+
+  const shouldShowMediaFab = () => {
+    const { browser, controller } = media;
+    if (!isMediaFabEnabled() || !browser || !controller?.isActive) {
+      return false;
+    }
+    if (media.dismissed || controller.isBeingUsedInPIPModeOrFullscreen) {
+      return false;
+    }
+    if (!controller.isPlaying && media.pauseExpired) {
+      return false;
+    }
+    return gBrowser.selectedBrowser.browserId !== browser.browserId;
+  };
+
+  const refreshMediaFab = () => {
+    const visible = shouldShowMediaFab();
+    if (visible && !media.fab) {
+      media.fab = createMediaFab();
+    }
+    if (!media.fab) {
+      return;
+    }
+    media.fab.hidden = !visible;
+    if (!visible) {
+      return;
+    }
+
+    const { browser, controller } = media;
+    const tab = gBrowser.getTabForBrowser(browser);
+    // getMetadata() throws when the page publishes no media session metadata.
+    let metadata = {};
+    try {
+      metadata = controller.getMetadata();
+    } catch {}
+    const title = [metadata.title, metadata.artist].filter(Boolean).join(" — ");
+
+    media.fab.toggleAttribute("playing", controller.isPlaying);
+    media.fab.querySelector(".ultra-zen-media-fab-favicon").src =
+      browser.mIconURL || `page-icon:${browser.currentURI.spec}`;
+    media.fab.querySelector(".ultra-zen-media-fab-focus").title =
+      title || tab?.label || "";
+    media.fab.querySelector(".ultra-zen-media-fab-toggle").title =
+      controller.isPlaying ? "Pause" : "Play";
+  };
+
+  const clearPauseTimer = () => {
+    clearTimeout(media.pauseTimer);
+    media.pauseTimer = null;
+  };
+
+  const onMediaPlaybackChange = () => {
+    clearPauseTimer();
+    media.pauseExpired = false;
+    if (!media.controller?.isPlaying) {
+      media.pauseTimer = setTimeout(() => {
+        media.pauseTimer = null;
+        media.pauseExpired = true;
+        refreshMediaFab();
+      }, PAUSE_GRACE_MS);
+    }
+    refreshMediaFab();
+  };
+
+  const onMediaDeactivated = () => {
+    untrackMedia();
+    trackAnyPlayingTab();
+  };
+
+  const controllerEvents = {
+    playbackstatechange: onMediaPlaybackChange,
+    metadatachange: refreshMediaFab,
+    pictureinpicturemodechange: refreshMediaFab,
+    deactivated: onMediaDeactivated,
+  };
+
+  const untrackMedia = () => {
+    if (media.controller) {
+      for (const [event, listener] of Object.entries(controllerEvents)) {
+        media.controller.removeEventListener(event, listener);
+      }
+    }
+    clearPauseTimer();
+    clearTimeout(media.tabLeaveTimer);
+    Object.assign(media, {
+      browser: null,
+      controller: null,
+      dismissed: false,
+      pauseExpired: false,
+      tabLeaveTimer: null,
+    });
+    refreshMediaFab();
+  };
+
+  // The newest playing tab wins, like the front card in Zen's stack.
+  const trackMedia = browser => {
+    const controller = browser?.browsingContext?.mediaController;
+    if (!controller?.isActive || !controller.isPlaying) {
+      return;
+    }
+    if (media.controller === controller) {
+      return;
+    }
+    untrackMedia();
+    media.browser = browser;
+    media.controller = controller;
+    for (const [event, listener] of Object.entries(controllerEvents)) {
+      controller.addEventListener(event, listener);
+    }
+    refreshMediaFab();
+  };
+
+  const trackAnyPlayingTab = () => {
+    const tab = gBrowser.tabs.findLast(t => t.hasAttribute("soundplaying"));
+    if (tab) {
+      trackMedia(tab.linkedBrowser);
+    }
+  };
+
+  const onSoundPlayingChange = event => {
+    if (!event.detail.changed.includes("soundplaying")) {
+      return;
+    }
+    const tab = event.target;
+    if (tab.hasAttribute("soundplaying")) {
+      setTimeout(() => trackMedia(tab.linkedBrowser), PLAYBACK_CHECK_DELAY_MS);
+    }
+  };
+
+  const onMediaTabSelect = () => {
+    clearTimeout(media.tabLeaveTimer);
+    media.tabLeaveTimer = null;
+    if (!media.browser) {
+      return;
+    }
+    if (gBrowser.selectedBrowser.browserId === media.browser.browserId) {
+      // Visiting the playing tab undoes the X.
+      media.dismissed = false;
+      refreshMediaFab();
+      return;
+    }
+    media.tabLeaveTimer = setTimeout(() => {
+      media.tabLeaveTimer = null;
+      refreshMediaFab();
+    }, TAB_LEAVE_DELAY_MS);
+  };
+
+  const onMediaTabGone = event => {
+    if (event.target.linkedBrowser === media.browser) {
+      onMediaDeactivated();
+    }
+  };
+
+  const onMediaFabPrefChange = () => {
+    if (isMediaFabEnabled()) {
+      trackAnyPlayingTab();
+    }
+    refreshMediaFab();
+  };
+
   const onGroupingChange = () => {
     if (isGroupingEnabled()) {
       groupAllTabs();
@@ -153,6 +390,13 @@
     gBrowser.addTabsProgressListener(groupingProgressListener);
     Services.prefs.addObserver(GROUP_BY_DOMAIN_PREF, onGroupingChange);
     onGroupingChange();
+
+    window.addEventListener("TabAttrModified", onSoundPlayingChange);
+    window.addEventListener("TabSelect", onMediaTabSelect);
+    window.addEventListener("TabClose", onMediaTabGone);
+    window.addEventListener("TabBrowserDiscarded", onMediaTabGone);
+    Services.prefs.addObserver(MEDIA_FAB_PREF, onMediaFabPrefChange);
+    onMediaFabPrefChange();
   })().catch(console.error);
 
   window.addEventListener(
@@ -161,6 +405,8 @@
       Services.prefs.removeObserver(DISABLE_HOVER_PREF, onDisableHoverChange);
       Services.prefs.removeObserver(GROUP_BY_DOMAIN_PREF, onGroupingChange);
       gBrowser.removeTabsProgressListener(groupingProgressListener);
+      Services.prefs.removeObserver(MEDIA_FAB_PREF, onMediaFabPrefChange);
+      untrackMedia();
     },
     { once: true }
   );

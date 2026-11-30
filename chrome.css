@@ -24,3 +24,79 @@
     display: none !important;
   }
 }
+
+/* ── Floating media button ──────────────────────────────────────
+ *
+ * Created by chrome.uc.js while a tab plays media. Icons are Zen's own,
+ * drawn with mask-image so they follow the text color in light and dark.
+ */
+@media -moz-pref("mod.ultra-zen-mode.media-fab") {
+  #ultra-zen-media-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--zen-colors-tertiary, color-mix(in srgb, Canvas 92%, CanvasText));
+    color: var(--toolbar-color, CanvasText);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & button {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+      }
+    }
+  }
+
+  .ultra-zen-media-fab-favicon {
+    width: 18px;
+    height: 18px;
+  }
+
+  :is(.ultra-zen-media-fab-toggle, .ultra-zen-media-fab-close)::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    mask: url("chrome://browser/skin/zen-icons/media-play.svg") center / contain no-repeat;
+  }
+
+  #ultra-zen-media-fab[playing] .ultra-zen-media-fab-toggle::before {
+    mask-image: url("chrome://browser/skin/zen-icons/media-pause.svg");
+  }
+
+  /* The X is smaller and quieter: it is secondary to the other two. */
+  .ultra-zen-media-fab-close {
+    opacity: 0.6;
+
+    &::before {
+      width: 12px;
+      height: 12px;
+      mask-image: url("chrome://browser/skin/zen-icons/close.svg");
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}

@@ -39,6 +39,18 @@ Only regular tabs are grouped. Essentials, pinned tabs, tabs already in a folder
 
 > Note: in Zen, folders live in the pinned section, so **grouped tabs become pinned tabs** and stay after a restart. To ungroup a tab, drag it out of the folder or unpin it.
 
+### Floating media button
+
+While a tab is playing audio or video, a small floating button appears in the bottom-right corner of the window. It works like Zen's media card in the sidebar, but it stays visible even when the sidebar is hidden in compact mode.
+
+- **Favicon:** jumps to the tab that is playing, switching workspace if needed. Hover it to see the title and artist.
+- **Play/pause:** pauses or resumes without leaving your current tab. After a pause, the button stays for 30 seconds so you can resume, then hides until playback starts again.
+- **X:** hides the button. It comes back the next time you visit the playing tab and leave it again.
+
+The button is hidden while you are on the playing tab, and during picture-in-picture or fullscreen. If several tabs play at once, it follows the one that started most recently.
+
+**How it works:** like Zen's media controls, the mod watches the tab `soundplaying` attribute and uses the browser's `MediaController` for playback state, metadata and play/pause. Short sounds such as notification pings are ignored.
+
 ---
 
 ## Installation
@@ -61,6 +73,7 @@ Every feature has its own toggle in the Sine mod settings panel.
 | `mod.ultra-zen-mode.hide-bookmarks-toolbar` | Hide the bookmarks toolbar completely | `true` |
 | `mod.ultra-zen-mode.disable-sidebar-hover` | Disable sidebar hover in compact mode; show it only with the shortcut | `false` |
 | `mod.ultra-zen-mode.group-tabs-by-domain` | Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
+| `mod.ultra-zen-mode.media-fab` | Show a floating media button while a tab plays | `false` |
 
 ---
 
