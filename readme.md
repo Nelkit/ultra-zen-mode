@@ -29,6 +29,16 @@ In compact mode, Zen shows the sidebar whenever the cursor touches the edge of t
 
 > Note: that Zen pref also stops the top toolbar from appearing on hover. In single-toolbar mode this has no visible effect.
 
+### Group tabs by domain into folders
+
+When you open a second tab on the same domain, both tabs move into a folder named after that domain (for example `github.com`). Any later tab on that domain joins the same folder. It works per workspace, and `www.` is ignored, so `www.github.com` and `github.com` end up in the same folder.
+
+Only regular tabs are grouped. Essentials, pinned tabs, tabs already in a folder or split view, and Glance previews are never touched. Folders you created yourself are left alone, unless their name is exactly a domain.
+
+**How it works:** the mod watches tab navigations and, when it finds two or more regular tabs on the same domain in a workspace, calls Zen's own `gZenFolders.createFolder()`. Turning the option on also groups the tabs that are already open.
+
+> Note: in Zen, folders live in the pinned section, so **grouped tabs become pinned tabs** and stay after a restart. To ungroup a tab, drag it out of the folder or unpin it.
+
 ---
 
 ## Installation
@@ -50,6 +60,7 @@ Every feature has its own toggle in the Sine mod settings panel.
 | --- | --- | --- |
 | `mod.ultra-zen-mode.hide-bookmarks-toolbar` | Hide the bookmarks toolbar completely | `true` |
 | `mod.ultra-zen-mode.disable-sidebar-hover` | Disable sidebar hover in compact mode; show it only with the shortcut | `false` |
+| `mod.ultra-zen-mode.group-tabs-by-domain` | Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
 
 ---
 

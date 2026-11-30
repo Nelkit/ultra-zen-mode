@@ -1,8 +1,8 @@
 {
   "id": "ultra-zen-mode",
   "name": "Ultra Zen Mode",
-  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely and disable sidebar hover in compact mode.",
-  "version": "1.1.0",
+  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely disable sidebar hover in compact mode and group tabs by domain into folders.",
+  "version": "1.2.0",
   "author": "Nelkit",
   "homepage": "https://github.com/Nelkit/ultra-zen-mode",
   "readme": "https://raw.githubusercontent.com/Nelkit/ultra-zen-mode/main/readme.md",
@@ -10,7 +10,7 @@
   "scripts": {
     "chrome.uc.js": {
       "name": "Ultra Zen Mode",
-      "description": "Features that need JS, such as disabling sidebar hover in compact mode.",
+      "description": "Features that need JS: disabling sidebar hover in compact mode and grouping tabs by domain.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
@@ -23,7 +23,8 @@
     "bookmarks",
     "toolbar",
     "clean",
-    "sidebar"
+    "sidebar",
+    "folders"
   ],
   "createdAt": "2026-11-30",
   "updatedAt": "2026-11-30"

@@ -10,5 +10,11 @@
     "label": "Disable sidebar hover in compact mode (use the shortcut to show it)",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.ultra-zen-mode.group-tabs-by-domain",
+    "label": "Group tabs of the same domain into folders (grouped tabs become pinned)",
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]
