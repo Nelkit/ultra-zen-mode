@@ -1,4 +1,4 @@
-# Ultra Zen Mode for Zen Browser
+# Zen Flow for Zen Browser
 
 ![Zen Browser](https://img.shields.io/badge/Zen%20Browser-mod-1E1E2E?style=flat&logo=zenbrowser&logoColor=white)
 ![Sine](https://img.shields.io/badge/Installed%20with-Sine-6E56CF?style=flat)
@@ -6,7 +6,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-uc.js-F7DF1E?style=flat&logo=javascript&logoColor=black)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
-Ultra Zen Mode is a collection of toggleable tweaks for a cleaner, distraction-free Zen Browser. It hides UI that gets in the way (the bookmarks toolbar, the sidebar on hover) and adds a few small tools that keep you on the page: automatic folders per domain, a floating media button and an iOS-style tab picker for keyboard tab switching. Every feature has its own switch in Zen's mod settings, so you only turn on what you want.
+Zen Flow is a collection of toggleable tweaks for a cleaner, distraction-free Zen Browser. It hides UI that gets in the way (the bookmarks toolbar, the sidebar on hover) and adds a few small tools that keep you on the page: automatic folders per domain, a floating media button, a floating tab picker for keyboard tab switching and a toast that names the workspace you switch to. Every feature has its own switch in Zen's mod settings, so you only turn on what you want.
 
 ---
 
@@ -26,7 +26,7 @@ Ultra Zen Mode is a collection of toggleable tweaks for a cleaner, distraction-f
 
 - **Scope:** a Zen Browser mod made of a stylesheet (`chrome.css`) and a chrome script (`chrome.uc.js`), installed through Sine.
 - **Target setup:** Zen Browser in **single-toolbar** mode with **compact mode** on.
-- **Settings:** five independent toggles in the Sine mod settings panel. Only *Hide bookmarks toolbar* is on by default.
+- **Settings:** six independent toggles in the Sine mod settings panel. All of them are on by default; turn off the ones you don't want.
 
 Install the mod from its repository URL, open its settings in Zen and turn on the features you want. Changes apply right away, without a restart.
 
@@ -73,7 +73,7 @@ While another tab plays audio or video, a small button appears in the bottom-rig
 
 The button is hidden while you are on the playing tab, and during Picture-in-Picture or fullscreen. If several tabs play at once, it follows the one that started most recently. Short sounds, such as notification pings, are ignored.
 
-### 🎡 iOS-style tab picker
+### 🎡 Floating tab picker
 
 <img src="docs/media/screenshots/tab-picker.png" alt="Tab picker wheel with the Pinned section and the selected tab highlighted in the middle" width="273">
 
@@ -83,6 +83,18 @@ When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/pre
 - Section titles (**Essentials**, **Pinned** and **Tabs**) mark where each part of the sidebar starts and roll with the wheel.
 - Keep switching and the wheel rolls to the new tab. It disappears **1.5 seconds** after the last switch.
 - Switching with the mouse does not show it, since you are already looking at the sidebar.
+
+### 🍞 Workspace toast
+
+<img src="docs/media/screenshots/workspace-toast.png" alt="Two workspace toasts: one for the Work workspace with a laptop icon, one for the Personal workspace with a leaf icon" width="612">
+
+When you switch workspace, a floating toast in the middle of the window shows the icon and name of the workspace you landed on, then fades out. It shows in every layout mode, not only in single-toolbar mode.
+
+- Switching several times in a row keeps a single toast on screen and restarts its timer, so it never flickers.
+- Position, size, background, icon and duration have their own settings (see [Preferences](#️-preferences)). Changes apply on the next workspace switch, without a restart.
+- An invalid duration (for example `abc`, `0` or `-5`) falls back to `1800` ms.
+
+> **Coming from the standalone Workspace Toast mod?** This feature replaces it. Uninstall the standalone mod so the two don't fight over the same toast. Your settings are copied over automatically the first time Zen Flow runs (see [Preferences](#️-preferences)).
 
 ---
 
@@ -100,16 +112,16 @@ When you switch tabs with the keyboard (for example `Ctrl + Tab` or the next/pre
 1. Open Zen Browser settings and go to the **Sine** section.
 2. Paste the repository URL into the mod input field:
    ```text
-   https://github.com/Nelkit/ultra-zen-mode
+   https://github.com/Nelkit/zen-flow
    ```
 3. Click **Install** and reload the browser.
 
 ### Develop locally
 
 ```bash
-git clone git@github.com:Nelkit/ultra-zen-mode.git      # SSH
-git clone https://github.com/Nelkit/ultra-zen-mode.git  # HTTPS
-cd ultra-zen-mode
+git clone git@github.com:Nelkit/zen-flow.git      # SSH
+git clone https://github.com/Nelkit/zen-flow.git  # HTTPS
+cd zen-flow
 ```
 
 There is no build step: `theme.json` declares the stylesheet, the script and the preferences file, and Sine loads them as they are.
@@ -125,15 +137,28 @@ There is no build step: `theme.json` declares the stylesheet, the script and the
 
 ## ⚙️ Preferences
 
-Every feature has its own toggle in the Sine mod settings panel. You can also set them in `about:config`.
+Every feature has its own toggle in the Sine mod settings panel, grouped into four sections: **Clean interface**, **Tabs**, **Media** and **Workspaces**. The workspace toast options only show up while the toast is on. You can also set everything in `about:config`.
 
 | Preference | Feature | Default |
 | --- | --- | --- |
-| `mod.ultra-zen-mode.hide-bookmarks-toolbar` | 🔖 Hide the bookmarks toolbar completely | `true` |
-| `mod.ultra-zen-mode.disable-sidebar-hover` | 🖱️ Show the sidebar only with the shortcut in compact mode | `false` |
-| `mod.ultra-zen-mode.group-tabs-by-domain` | 📁 Group tabs of the same domain into folders (grouped tabs become pinned) | `false` |
-| `mod.ultra-zen-mode.media-fab` | 🎵 Floating media button while a tab plays | `false` |
-| `mod.ultra-zen-mode.tab-picker` | 🎡 iOS-style tab picker when switching tabs with the keyboard | `false` |
+| `mod.zen-flow.hide-bookmarks-toolbar` | 🔖 Hide the bookmarks toolbar completely | `true` |
+| `mod.zen-flow.disable-sidebar-hover` | 🖱️ Show the sidebar only with the shortcut in compact mode | `true` |
+| `mod.zen-flow.group-tabs-by-domain` | 📁 Group tabs of the same domain into folders (grouped tabs become pinned) | `true` |
+| `mod.zen-flow.media-fab` | 🎵 Floating media button while a tab plays | `true` |
+| `mod.zen-flow.tab-picker` | 🎡 Floating tab picker when switching tabs with the keyboard | `true` |
+| `mod.zen-flow.workspace-toast` | 🍞 Workspace toast when switching workspace | `true` |
+
+The workspace toast has its own options:
+
+| Preference | What it sets | Values | Default |
+| --- | --- | --- | --- |
+| `mod.zen-flow.workspace-toast.duration` | Toast duration (ms) | Any positive number | `"1800"` |
+| `mod.zen-flow.workspace-toast.show-icon` | Show workspace icon | `true` / `false` | `true` |
+| `mod.zen-flow.workspace-toast.position` | Position | `bottom`, `top` | `bottom` |
+| `mod.zen-flow.workspace-toast.size` | Size | `small`, `regular`, `large` | `small` |
+| `mod.zen-flow.workspace-toast.background` | Background style | `solid`, `blur` | `blur` |
+
+**Migrating from the standalone Workspace Toast mod:** it stored these options under `mod.workspace-toast.*`. On its first run, Zen Flow copies every value you changed there into the matching `mod.zen-flow.workspace-toast.*` key, unless you already changed the new key yourself. It then sets `mod.zen-flow.workspace-toast.migrated` to `true` so the copy runs only once. The old keys are left untouched.
 
 ---
 
@@ -142,7 +167,7 @@ Every feature has its own toggle in the Sine mod settings panel. You can also se
 ```text
 ┌──────────────────────── Zen Browser (browser.xhtml) ────────────────────────┐
 │                                                                             │
-│  preferences.json ──► mod.ultra-zen-mode.* prefs                            │
+│  preferences.json ──► mod.zen-flow.* prefs                            │
 │                              │                                              │
 │              ┌───────────────┴────────────────┐                             │
 │              ▼                                ▼                             │
@@ -151,7 +176,8 @@ Every feature has its own toggle in the Sine mod settings panel. You can also se
 │   └─ 🔖 hide #PersonalToolbar         ├─ 🖱️ Zen hover pref (off)            │
 │                                       ├─ 📁 gZenFolders.createFolder()      │
 │                                       ├─ 🎵 soundplaying + MediaController  │
-│                                       └─ 🎡 gBrowser.visibleTabs            │
+│                                       ├─ 🎡 gBrowser.visibleTabs            │
+│                                       └─ 🍞 gZenWorkspaces.changeWorkspace  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -160,6 +186,7 @@ Every feature has its own toggle in the Sine mod settings panel. You can also se
 - **📁 Tab folders:** the mod watches tab navigations and, when two or more regular tabs in a workspace share a domain, calls Zen's own `gZenFolders.createFolder()`. Zen folders only accept pinned tabs, which is why grouped tabs get pinned.
 - **🎵 Media button:** like Zen's media controls, the mod watches the tab `soundplaying` attribute and, one second later, checks the browser's `MediaController` for playback state, metadata and play/pause. PiP uses the same message as Zen's media card (`PictureInPicture:KeyToggle`).
 - **🎡 Tab picker:** the list is `gBrowser.visibleTabs`: Essentials, pinned and normal tabs of the active workspace, without tabs inside collapsed folders. That is the same list keyboard tab cycling uses. To tell keyboard from mouse, the mod remembers whether the last input before the tab switch was a key press or a mouse click.
+- **🍞 Workspace toast:** the mod wraps `gZenWorkspaces.changeWorkspace`, waits for the switch to finish and then shows the toast. It wraps whatever version is there at that moment, so other mods that patch the same function keep working, and a flag stops it from wrapping twice.
 
 ---
 
@@ -168,6 +195,7 @@ Every feature has its own toggle in the Sine mod settings panel. You can also se
 - **Built for single-toolbar compact mode.** Other layouts are not tested.
 - **Grouped tabs become pinned.** Zen folders live in the pinned section, so grouping by domain pins those tabs and they survive restarts.
 - **Hover is also off for the top toolbar.** The Zen pref used to disable sidebar hover covers both the sidebar and the top toolbar.
+- **One workspace toast at a time.** If the standalone Workspace Toast mod is still installed, both patch the workspace switch and share the same toast element. Uninstall the standalone mod.
 - **PiP needs a single video.** The Picture-in-Picture button only appears when the page has exactly one eligible video.
 
 ---

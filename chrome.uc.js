@@ -1,6 +1,28 @@
-// Ultra Zen Mode — features that need JS instead of CSS.
+// Zen Flow — features that need JS instead of CSS.
 
 (() => {
+  // ── Feature defaults ──────────────────────────────────────────
+  //
+  // Sine writes a checkbox's defaultValue only when its settings panel is
+  // rendered. Right after install the prefs don't exist yet, so the
+  // -moz-pref() gates in chrome.css would stay off while the script treats the
+  // feature as on. Seed every toggle that has never been set. Values must
+  // match the defaultValue in preferences.json.
+  const FEATURE_DEFAULTS = {
+    "mod.zen-flow.hide-bookmarks-toolbar": true,
+    "mod.zen-flow.disable-sidebar-hover": true,
+    "mod.zen-flow.group-tabs-by-domain": true,
+    "mod.zen-flow.media-fab": true,
+    "mod.zen-flow.tab-picker": true,
+    "mod.zen-flow.workspace-toast": true,
+  };
+
+  for (const [pref, value] of Object.entries(FEATURE_DEFAULTS)) {
+    if (Services.prefs.getPrefType(pref) === Services.prefs.PREF_INVALID) {
+      Services.prefs.setBoolPref(pref, value);
+    }
+  }
+
   // ── Disable sidebar hover in compact mode ─────────────────────
   //
   // Zen sets [zen-has-hover] on #navigator-toolbox when the cursor reaches the
@@ -12,11 +34,11 @@
   // On startup we only force the pref when the feature is ON, so a value the
   // user set by hand in about:config is never overwritten. Turning the feature
   // OFF restores Zen's default.
-  const DISABLE_HOVER_PREF = "mod.ultra-zen-mode.disable-sidebar-hover";
+  const DISABLE_HOVER_PREF = "mod.zen-flow.disable-sidebar-hover";
   const ZEN_HOVER_PREF = "zen.view.compact.show-sidebar-and-toolbar-on-hover";
 
   const isHoverDisabled = () =>
-    Services.prefs.getBoolPref(DISABLE_HOVER_PREF, false);
+    Services.prefs.getBoolPref(DISABLE_HOVER_PREF, true);
 
   if (isHoverDisabled()) {
     Services.prefs.setBoolPref(ZEN_HOVER_PREF, false);
@@ -46,11 +68,11 @@
   // a folder or split view, Glance previews, or Zen's empty placeholder tabs.
   // Only folders whose label is exactly the domain are reused, so folders the
   // user made by hand are left alone.
-  const GROUP_BY_DOMAIN_PREF = "mod.ultra-zen-mode.group-tabs-by-domain";
+  const GROUP_BY_DOMAIN_PREF = "mod.zen-flow.group-tabs-by-domain";
   const MIN_TABS_PER_FOLDER = 2;
 
   const isGroupingEnabled = () =>
-    Services.prefs.getBoolPref(GROUP_BY_DOMAIN_PREF, false);
+    Services.prefs.getBoolPref(GROUP_BY_DOMAIN_PREF, true);
 
   const domainOf = tab => {
     const uri = tab.linkedBrowser?.currentURI;
@@ -156,14 +178,14 @@
   // - after a pause it stays for PAUSE_GRACE_MS so play/pause can resume it,
   //   then hides until playback starts again;
   // - the X hides it until you visit the playing tab again.
-  const MEDIA_FAB_PREF = "mod.ultra-zen-mode.media-fab";
+  const MEDIA_FAB_PREF = "mod.zen-flow.media-fab";
   const PLAYBACK_CHECK_DELAY_MS = 1000;
   const TAB_LEAVE_DELAY_MS = 500;
   const PAUSE_GRACE_MS = 30000;
   const HTML_NS = "http://www.w3.org/1999/xhtml";
 
   const isMediaFabEnabled = () =>
-    Services.prefs.getBoolPref(MEDIA_FAB_PREF, false);
+    Services.prefs.getBoolPref(MEDIA_FAB_PREF, true);
 
   const media = {
     browser: null,
@@ -177,24 +199,24 @@
 
   const createMediaFab = () => {
     const fab = document.createElementNS(HTML_NS, "div");
-    fab.id = "ultra-zen-media-fab";
+    fab.id = "zen-flow-media-fab";
     fab.hidden = true;
 
     const focusButton = document.createElementNS(HTML_NS, "button");
-    focusButton.className = "ultra-zen-media-fab-focus";
+    focusButton.className = "zen-flow-media-fab-focus";
     const favicon = document.createElementNS(HTML_NS, "img");
-    favicon.className = "ultra-zen-media-fab-favicon";
+    favicon.className = "zen-flow-media-fab-favicon";
     focusButton.append(favicon);
 
     const toggleButton = document.createElementNS(HTML_NS, "button");
-    toggleButton.className = "ultra-zen-media-fab-toggle";
+    toggleButton.className = "zen-flow-media-fab-toggle";
 
     const pipButton = document.createElementNS(HTML_NS, "button");
-    pipButton.className = "ultra-zen-media-fab-pip";
+    pipButton.className = "zen-flow-media-fab-pip";
     pipButton.title = "Picture-in-Picture";
 
     const closeButton = document.createElementNS(HTML_NS, "button");
-    closeButton.className = "ultra-zen-media-fab-close";
+    closeButton.className = "zen-flow-media-fab-close";
     closeButton.title = "Hide";
 
     focusButton.addEventListener("click", () => {
@@ -278,11 +300,11 @@
 
     media.fab.toggleAttribute("playing", controller.isPlaying);
     media.fab.toggleAttribute("can-pip", canPip(browser));
-    media.fab.querySelector(".ultra-zen-media-fab-favicon").src =
+    media.fab.querySelector(".zen-flow-media-fab-favicon").src =
       browser.mIconURL || `page-icon:${browser.currentURI.spec}`;
-    media.fab.querySelector(".ultra-zen-media-fab-focus").title =
+    media.fab.querySelector(".zen-flow-media-fab-focus").title =
       title || tab?.label || "";
-    media.fab.querySelector(".ultra-zen-media-fab-toggle").title =
+    media.fab.querySelector(".zen-flow-media-fab-toggle").title =
       controller.isPlaying ? "Pause" : "Play";
   };
 
@@ -415,14 +437,14 @@
   // "Keyboard only": we remember whether the last input was a key or a mouse
   // press (capture phase, so shortcuts typed inside a page count too) and only
   // react to a TabSelect that follows a recent key press.
-  const TAB_PICKER_PREF = "mod.ultra-zen-mode.tab-picker";
+  const TAB_PICKER_PREF = "mod.zen-flow.tab-picker";
   const PICKER_VISIBLE_MS = 1500;
   const PICKER_KEY_WINDOW_MS = 500;
   const PICKER_ROWS_EACH_SIDE = 3;
   const PICKER_EDGE_GAP_PX = 16;
 
   const isTabPickerEnabled = () =>
-    Services.prefs.getBoolPref(TAB_PICKER_PREF, false);
+    Services.prefs.getBoolPref(TAB_PICKER_PREF, true);
 
   const picker = {
     element: null,
@@ -446,14 +468,14 @@
 
   const createTabPicker = () => {
     const element = document.createElementNS(HTML_NS, "div");
-    element.id = "ultra-zen-tab-picker";
+    element.id = "zen-flow-tab-picker";
     element.hidden = true;
 
     const highlight = document.createElementNS(HTML_NS, "div");
-    highlight.className = "ultra-zen-tab-picker-highlight";
+    highlight.className = "zen-flow-tab-picker-highlight";
 
     const wheel = document.createElementNS(HTML_NS, "div");
-    wheel.className = "ultra-zen-tab-picker-wheel";
+    wheel.className = "zen-flow-tab-picker-wheel";
 
     element.append(highlight, wheel);
     document.getElementById("browser").append(element);
@@ -475,11 +497,11 @@
     let row = pickerRows.get(tab);
     if (!row) {
       row = document.createElementNS(HTML_NS, "div");
-      row.className = "ultra-zen-tab-picker-row";
+      row.className = "zen-flow-tab-picker-row";
       const icon = document.createElementNS(HTML_NS, "img");
-      icon.className = "ultra-zen-tab-picker-icon";
+      icon.className = "zen-flow-tab-picker-icon";
       const label = document.createElementNS(HTML_NS, "span");
-      label.className = "ultra-zen-tab-picker-label";
+      label.className = "zen-flow-tab-picker-label";
       row.append(icon, label);
       pickerRows.set(tab, row);
     }
@@ -521,7 +543,7 @@
     let title = pickerTitles.get(section);
     if (!title) {
       title = document.createElementNS(HTML_NS, "div");
-      title.className = "ultra-zen-tab-picker-title";
+      title.className = "zen-flow-tab-picker-title";
       title.textContent = PICKER_SECTIONS[section];
       pickerTitles.set(section, title);
     }
@@ -651,4 +673,162 @@
     },
     { once: true }
   );
+})();
+
+// ── Workspace toast ─────────────────────────────────────────────
+//
+// Ported from the standalone "Workspace Toast" mod (v1.0.4). When you switch
+// workspace, a floating centered toast shows the icon and name of the
+// workspace you landed on, then hides after a configurable time. It shows in
+// every layout mode.
+//
+// It lives in its own closure: no state is shared with the features above.
+//
+// Hook: gZenWorkspaces.changeWorkspace is wrapped. The wrapper awaits the
+// current implementation (not Zen's original, so other patches stay chained),
+// shows the toast once the switch is done and returns the same result. A flag
+// on gZenWorkspaces prevents wrapping it twice.
+//
+// Prefs are read on every show, so a change applies on the next switch
+// without a restart. Each default lives in two places that must match: the
+// getPref fallback here and the defaultValue in preferences.json.
+//
+// Migration: the standalone mod stored its prefs under mod.workspace-toast.*.
+// On first run we copy any value the user changed there into the
+// mod.zen-flow.workspace-toast.* key, unless the new key already holds
+// something other than its default. A flag pref makes it run only once.
+(() => {
+  const TOAST_ID = "zen-workspace-toast";
+  const VERSION = "1.0.4";
+  const DEFAULT_DURATION = 1800;
+  const ENABLED_PREF = "mod.zen-flow.workspace-toast";
+  const PREF_PREFIX = "mod.zen-flow.workspace-toast.";
+  const LEGACY_PREF_PREFIX = "mod.workspace-toast.";
+  const MIGRATED_PREF = "mod.zen-flow.workspace-toast.migrated";
+  const PATCHED_FLAG = "__zenFlowWorkspaceToastPatched";
+
+  const DEFAULTS = {
+    duration: { type: "string", value: String(DEFAULT_DURATION) },
+    "show-icon": { type: "bool", value: true },
+    position: { type: "string", value: "bottom" },
+    size: { type: "string", value: "small" },
+    background: { type: "string", value: "blur" },
+  };
+
+  let hideTimeout = null;
+
+  console.log(`[Workspace Toast v${VERSION}] installed and running.`);
+
+  function getPref(type, key, fallback) {
+    try {
+      if (type === "string") return Services.prefs.getStringPref(key, fallback);
+      if (type === "bool") return Services.prefs.getBoolPref(key, fallback);
+    } catch {
+      return fallback;
+    }
+    return fallback;
+  }
+
+  function setPref(type, key, value) {
+    if (type === "string") Services.prefs.setStringPref(key, value);
+    if (type === "bool") Services.prefs.setBoolPref(key, value);
+  }
+
+  function migrateLegacyPrefs() {
+    if (getPref("bool", MIGRATED_PREF, false)) {
+      return;
+    }
+    for (const [name, { type, value: fallback }] of Object.entries(DEFAULTS)) {
+      const legacyKey = LEGACY_PREF_PREFIX + name;
+      const key = PREF_PREFIX + name;
+      try {
+        if (!Services.prefs.prefHasUserValue(legacyKey)) {
+          continue;
+        }
+        const current = getPref(type, key, fallback);
+        if (Services.prefs.prefHasUserValue(key) && current !== fallback) {
+          continue;
+        }
+        setPref(type, key, getPref(type, legacyKey, fallback));
+      } catch (e) {
+        console.error("[Workspace Toast] pref migration failed:", legacyKey, e);
+      }
+    }
+    Services.prefs.setBoolPref(MIGRATED_PREF, true);
+  }
+
+  const isEnabled = () => getPref("bool", ENABLED_PREF, true);
+
+  function getOrCreateToast() {
+    let toast = document.getElementById(TOAST_ID);
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = TOAST_ID;
+      document.documentElement.appendChild(toast);
+    }
+    return toast;
+  }
+
+  function showToast(workspace) {
+    const rawDuration = parseInt(
+      getPref("string", PREF_PREFIX + "duration", String(DEFAULT_DURATION)),
+      10
+    );
+    // A non-numeric value gives NaN, and setTimeout(fn, NaN) fires at once,
+    // so the toast would vanish immediately. Fall back to the default.
+    const duration =
+      Number.isFinite(rawDuration) && rawDuration > 0
+        ? rawDuration
+        : DEFAULT_DURATION;
+    const showIcon = getPref("bool", PREF_PREFIX + "show-icon", true);
+    const position = getPref("string", PREF_PREFIX + "position", "bottom");
+    const size = getPref("string", PREF_PREFIX + "size", "small");
+    const background = getPref("string", PREF_PREFIX + "background", "blur");
+
+    const label = showIcon
+      ? `${workspace.icon} ${workspace.name}`
+      : workspace.name;
+
+    const toast = getOrCreateToast();
+    toast.textContent = label;
+    toast.dataset.position = position;
+    toast.dataset.size = size;
+    toast.dataset.background = background;
+
+    // Restart the timer on rapid switches, so the toast never flickers.
+    clearTimeout(hideTimeout);
+    toast.classList.add("visible");
+    hideTimeout = setTimeout(() => toast.classList.remove("visible"), duration);
+  }
+
+  function patchChangeWorkspace() {
+    if (gZenWorkspaces[PATCHED_FLAG]) {
+      return;
+    }
+    const current = gZenWorkspaces.changeWorkspace.bind(gZenWorkspaces);
+    gZenWorkspaces.changeWorkspace = async function (workspace, ...args) {
+      const result = await current(workspace, ...args);
+      if (isEnabled()) {
+        showToast(workspace);
+      }
+      return result;
+    };
+    gZenWorkspaces[PATCHED_FLAG] = true;
+  }
+
+  migrateLegacyPrefs();
+
+  (async () => {
+    await window.delayedStartupPromise;
+    if (typeof gZenWorkspaces === "undefined") {
+      console.warn("[Workspace Toast] gZenWorkspaces not found, toast disabled.");
+      return;
+    }
+    await gZenWorkspaces.promiseInitialized;
+    patchChangeWorkspace();
+  })().catch(console.error);
+
+  window.addEventListener("unload", () => clearTimeout(hideTimeout), {
+    once: true,
+  });
 })();

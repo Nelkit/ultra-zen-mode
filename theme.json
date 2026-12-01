@@ -1,16 +1,17 @@
 {
-  "id": "ultra-zen-mode",
-  "name": "Ultra Zen Mode",
-  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely, disable sidebar hover in compact mode, group tabs by domain into folders, show a floating media button and an iOS-style tab picker.",
-  "version": "1.7.0",
+  "id": "zen-flow",
+  "name": "Zen Flow",
+  "description": "A collection of toggleable tweaks for a cleaner, distraction-free Zen Browser: hide the bookmarks toolbar completely, disable sidebar hover in compact mode, group tabs by domain into folders, show a floating media button, a floating tab picker and a toast with the workspace you switch to.",
+  "version": "1.8.0",
   "author": "Nelkit",
-  "homepage": "https://github.com/Nelkit/ultra-zen-mode",
-  "readme": "https://raw.githubusercontent.com/Nelkit/ultra-zen-mode/main/readme.md",
+  "homepage": "https://github.com/Nelkit/zen-flow",
+  "readme": "https://raw.githubusercontent.com/Nelkit/zen-flow/main/readme.md",
+  "image": "https://raw.githubusercontent.com/Nelkit/zen-flow/main/docs/media/preview-store.png",
   "style": "chrome.css",
   "scripts": {
     "chrome.uc.js": {
-      "name": "Ultra Zen Mode",
-      "description": "Features that need JS: disabling sidebar hover in compact mode, grouping tabs by domain, the floating media button and the tab picker.",
+      "name": "Zen Flow",
+      "description": "Features that need JS: disabling sidebar hover in compact mode, grouping tabs by domain, the floating media button, the tab picker and the workspace toast.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
@@ -26,8 +27,10 @@
     "sidebar",
     "folders",
     "media",
-    "tabs"
+    "tabs",
+    "workspace",
+    "toast"
   ],
   "createdAt": "2026-11-30",
-  "updatedAt": "2026-11-30"
+  "updatedAt": "2026-12-01"
 }

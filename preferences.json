@@ -1,32 +1,164 @@
 [
   {
-    "property": "mod.ultra-zen-mode.hide-bookmarks-toolbar",
-    "label": "🔖 Hide bookmarks toolbar — Removes the bookmarks bar for good, even if Zen or a shortcut tries to show it. Your bookmarks stay available from the menu and the address bar.",
+    "type": "separator",
+    "label": "🧹 Clean interface"
+  },
+  {
+    "property": "mod.zen-flow.hide-bookmarks-toolbar",
+    "label": "🔖 **Hide bookmarks toolbar**\nRemoves the bookmarks bar for good. Your bookmarks stay in the menu and the address bar.",
     "type": "checkbox",
     "defaultValue": true
   },
   {
-    "property": "mod.ultra-zen-mode.disable-sidebar-hover",
-    "label": "🖱️ No sidebar on hover (compact mode) — The sidebar no longer pops out when the cursor touches the screen edge; open it only with Zen's \"Show sidebar\" shortcut. Also stops the top toolbar from appearing on hover.",
+    "property": "mod.zen-flow.disable-sidebar-hover",
+    "label": "🖱️ **No sidebar on hover**\nIn compact mode, the sidebar opens only with Zen's \"Show sidebar\" shortcut. Also stops the top toolbar from appearing on hover.",
     "type": "checkbox",
-    "defaultValue": false
+    "defaultValue": true
   },
   {
-    "property": "mod.ultra-zen-mode.group-tabs-by-domain",
-    "label": "📁 Group tabs by domain — When two tabs in the same workspace share a site, they go into a folder named after that domain, and new tabs from it join automatically. Note: Zen folders live in the pinned section, so grouped tabs become pinned. Essentials, pinned tabs, split views and your own folders are never touched.",
-    "type": "checkbox",
-    "defaultValue": false
+    "type": "separator",
+    "label": "🗂️ Tabs"
   },
   {
-    "property": "mod.ultra-zen-mode.media-fab",
-    "label": "🎵 Floating media button — While another tab plays audio or video, a small button appears in the bottom-right corner: click the icon to jump to that tab, ⏯️ play/pause it in place, or 🖼️ open Picture-in-Picture. It hides on the playing tab, in fullscreen and in PiP, and the ✕ dismisses it.",
+    "property": "mod.zen-flow.group-tabs-by-domain",
+    "label": "📁 **Group tabs by domain**\nTabs from the same site go into a folder named after it. Grouped tabs become pinned, since Zen folders live in the pinned section.",
     "type": "checkbox",
-    "defaultValue": false
+    "defaultValue": true
   },
   {
-    "property": "mod.ultra-zen-mode.tab-picker",
-    "label": "🎡 iOS-style tab picker — When you switch tabs with the keyboard (e.g. Ctrl+Tab), a translucent wheel shows on the left with the current tab in the middle and its neighbours fading above and below, split into Essentials, Pinned and Tabs. Mouse clicks don't trigger it.",
+    "property": "mod.zen-flow.tab-picker",
+    "label": "🎡 **Floating tab picker**\nSwitching tabs with the keyboard (e.g. Ctrl+Tab) shows a wheel with the nearby tabs. Mouse clicks don't trigger it.",
     "type": "checkbox",
-    "defaultValue": false
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "🎵 Media"
+  },
+  {
+    "property": "mod.zen-flow.media-fab",
+    "label": "🎵 **Floating media button**\nWhile another tab plays, a button in the bottom-right corner lets you jump to it, play/pause or open Picture-in-Picture.",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "🍞 Workspaces"
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast",
+    "label": "🍞 **Workspace toast**\nShows the icon and name of the workspace you switch to for a moment. The options below appear while it is on.",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast.duration",
+    "label": "Toast duration (ms)",
+    "type": "string",
+    "defaultValue": "1800",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen-flow.workspace-toast",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast.show-icon",
+    "label": "Show workspace icon",
+    "type": "checkbox",
+    "defaultValue": true,
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen-flow.workspace-toast",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast.position",
+    "label": "Position",
+    "type": "dropdown",
+    "value": "string",
+    "defaultValue": "bottom",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Bottom",
+        "value": "bottom"
+      },
+      {
+        "label": "Top",
+        "value": "top"
+      }
+    ],
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen-flow.workspace-toast",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast.size",
+    "label": "Size",
+    "type": "dropdown",
+    "value": "string",
+    "defaultValue": "small",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Small",
+        "value": "small"
+      },
+      {
+        "label": "Regular",
+        "value": "regular"
+      },
+      {
+        "label": "Large",
+        "value": "large"
+      }
+    ],
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen-flow.workspace-toast",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen-flow.workspace-toast.background",
+    "label": "Background style",
+    "type": "dropdown",
+    "value": "string",
+    "defaultValue": "blur",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Solid",
+        "value": "solid"
+      },
+      {
+        "label": "Blur",
+        "value": "blur"
+      }
+    ],
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen-flow.workspace-toast",
+          "value": true
+        }
+      }
+    ]
   }
 ]
